@@ -1,0 +1,54 @@
+<!doctype html>
+<html>
+  <body>
+    <h2>URL Shortener</h2>
+
+    <form id="form">
+      <input type="text" id="url" placeholder="Enter URL" required />
+      <input
+        type="number"
+        id="expires"
+        placeholder="Expires in seconds (optional)"
+      />
+      <button type="submit" id="submit-btn">Shorten</button>
+    </form>
+
+    <p id="result"></p>
+
+    <script>
+      const form = document.getElementById("form");
+      const result = document.getElementById("result");
+      const submitBtn = document.getElementById("submit-btn");
+
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+
+        const url = document.getElementById("url").value;
+        const expires = document.getElementById("expires").value;
+
+        submitBtn.disabled = true;
+        submitBtn.textContent = "Shortening...";
+
+        const res = await fetch("/shorten", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            url,
+            expiresIn: expires ? Number(expires) : undefined,
+          }),
+        });
+
+        const data = await res.json();
+
+        if (res.ok) {
+          result.innerHTML = `<a href="${data.short_url}" target="_blank">${data.short_url}</a>`;
+        } else {
+          result.textContent = data.error;
+        }
+
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Shorten";
+      });
+    </script>
+  </body>
+</html>
